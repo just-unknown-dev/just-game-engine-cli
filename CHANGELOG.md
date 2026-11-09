@@ -1,3 +1,10 @@
+## 0.3.0
+
+**Publish it last**: after every version its game set names, and after just_core_cli 0.3.0, whose tool set 2026.11.2 names this version. Requires just_core_cli ^0.3.0 and just_game_engine_formats ^0.4.0.
+
+- **The game set is 2026.11.2** (with just_core_cli's tool set 2026.11.2), for just_game_engine 2.1 and the Animator: just_game_engine ^2.1.0, just_game_engine_formats ^0.4.0, just_game_engine_editor ^0.2.0, just_editor_core ^0.2.0, just_asset_store ^0.3.1, and just_world_builder_kit and just_third_person_kit ^0.2.1-beta.1; the rest is as 2026.11 had it. `game upgrade` (and `just upgrade`) moves a game onto it.
+- **`game check` and `game migrate` read animator graph format 3** (layers, sub-machines, root motion): a graph's version is what its features need (`AnimatorGraph.neededVersion`). Needs just_game_engine_formats ^0.4.0.
+
 ## 0.2.1
 
 - **The game set asks for just_graphics_engine ^0.1.0**, the version on pub.dev and the one just_game_engine 2.0.0 and the editor need. 0.2.0 asked for ^0.2.0, which doesn't exist: `game doctor` (and `just doctor`) warned in every game that just_graphics_engine 0.1.0 was behind the set, and `game upgrade` (and `just upgrade`) moved a game that lists it, as the third-person template does, to ^0.2.0, which pub can't resolve. The set is still 2026.11.

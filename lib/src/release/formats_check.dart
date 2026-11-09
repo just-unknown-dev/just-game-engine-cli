@@ -165,10 +165,10 @@ abstract final class FormatsCheck {
       final version = versionOf(json);
       var newest = current;
       if (kind == 'animator graph' && version <= current) {
-        // A graph is written as version 1 unless it uses a version 2
-        // feature, so version 1 is as current as it gets for most.
+        // A graph is written as the lowest version that holds it, so
+        // version 1 is as current as it gets for most.
         final graph = AnimatorGraph.fromJson(json);
-        newest = graph.usesVersion2 ? 2 : 1;
+        newest = graph.neededVersion;
         problems = graph.validate();
       }
       return FormatFinding(

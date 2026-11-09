@@ -143,7 +143,13 @@ void main() {
 
       final pubspec = h.read('pubspec.yaml')!;
       expect(pubspec, contains('name: space_game'));
-      expect(pubspec, contains('  just_game_engine: ^2.0.0'));
+      expect(
+        pubspec,
+        contains(
+          '  just_game_engine: '
+          '${GameSet.current['just_game_engine']!.constraint}',
+        ),
+      );
       expect(
         pubspec,
         contains(
@@ -151,9 +157,9 @@ void main() {
           '${GameSet.current['just_game_engine_editor']!.constraint}',
         ),
       );
-      // The tools as just_core_cli's ToolSet.current (2026.11) names them.
-      expect(pubspec, contains('  just_core_cli: ^0.2.0'));
-      expect(pubspec, contains('  just_game_engine_cli: ^0.2.0'));
+      // The tools as just_core_cli's ToolSet.current (2026.11.2) names them.
+      expect(pubspec, contains('  just_core_cli: ^0.3.0'));
+      expect(pubspec, contains('  just_game_engine_cli: ^0.3.0'));
       expect(pubspec, isNot(contains('{{')));
       expect(h.read('lib/main.dart'), contains('class SpaceGameApp'));
       expect(h.read('lib/main.dart'), contains("title: 'Space Game'"));

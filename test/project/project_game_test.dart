@@ -595,7 +595,10 @@ void main() {
     write('game/assets/sprites/b.animator.json', blended.encode());
     final broken = blended.copyWith(parameters: const []);
     write('game/assets/sprites/c.animator.json', broken.encode());
-    write('game/assets/sprites/d.animator.json', jsonEncode({'version': 3}));
+    write(
+      'game/assets/sprites/d.animator.json',
+      jsonEncode({'version': AnimatorGraph.formatVersion + 1}),
+    );
     final dangling = v1.copyWith(
       transitions: const [
         AnimatorTransition(from: 'idle', to: 'gone', hasExitTime: true),

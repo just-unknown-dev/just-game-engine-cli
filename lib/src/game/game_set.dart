@@ -24,13 +24,14 @@ final class GameSet extends PackageSet {
 
   /// The set this version of just_game_engine_cli is made for.
   ///
-  /// Its id names the month it was made, as just_core_cli's [ToolSet] does:
-  /// both are 2026.11 for just_core_cli 0.2.0 and just_game_engine_cli
-  /// 0.2.0. A constraint on a prerelease names that prerelease
-  /// (`^0.2.0-beta.1`, as the kits below): a caret on a release leaves its
+  /// Its id names the month it was made, as just_core_cli's [ToolSet] does,
+  /// with a number after it for a later set the same month: both are
+  /// 2026.11.2 for just_core_cli 0.3.0 and just_game_engine_cli 0.3.0
+  /// (2026.11 was 0.2's). A constraint on a prerelease names that prerelease
+  /// (`^0.2.1-beta.1`, as the kits below): a caret on a release leaves its
   /// prereleases out.
   static const GameSet current = GameSet(
-    id: '2026.11',
+    id: '2026.11.2',
     // just_game_engine draws 3D with just_graphics_engine, which needs
     // Flutter GPU as it is from 3.47.1 (Dart 3.12.2). Flutter GPU is a
     // preview: its API may change in the next minor, so 3.48 is out until
@@ -43,8 +44,8 @@ final class GameSet extends PackageSet {
     // reads it before the package is fetched; a test keeps the two equal.
     flutterPin: '3.47.9',
     packages: [
-      SetPackage('just_game_engine', '^2.0.0'),
-      SetPackage('just_game_engine_formats', '^0.3.0'),
+      SetPackage('just_game_engine', '^2.1.0'),
+      SetPackage('just_game_engine_formats', '^0.4.0'),
       SetPackage('just_physics_engine', '^2.0.0'),
       // Box2D for the physics engine's 2D, built by default; a game
       // turns it off with hooks: user_defines: just_box_2d: build: false.
@@ -63,26 +64,26 @@ final class GameSet extends PackageSet {
       SetPackage('just_audio_engine', '^2.0.0'),
       // The Asset Store: a tool, never shipped. From pub.dev, where
       // just_core_cli trusts it (PluginTrust.onPubDev, from 0.1.1).
-      SetPackage('just_asset_store', '^0.3.0', dev: true),
+      SetPackage('just_asset_store', '^0.3.1', dev: true),
       // The editor, with the Asset Store's window built in: plugins and
       // kits are added from inside it. From pub.dev, like every
       // package; only plugins (the kits and editor tools below) come from
       // the store.
-      SetPackage('just_game_engine_editor', '^0.1.0', dev: true),
+      SetPackage('just_game_engine_editor', '^0.2.0', dev: true),
       // What the editor and every kit's editor side build on: it comes
       // with them, never on its own.
-      SetPackage('just_editor_core', '^0.1.0'),
+      SetPackage('just_editor_core', '^0.2.0'),
       // The 3D kits, for games that use them (the third-person template).
       // A new 2D game doesn't get them. Editing 3D graphics is the editor's
       // own.
       SetPackage(
         'just_world_builder_kit',
-        '^0.2.0-beta.1',
+        '^0.2.1-beta.1',
         source: PackageSource.plugin,
       ),
       SetPackage(
         'just_third_person_kit',
-        '^0.2.0-beta.1',
+        '^0.2.1-beta.1',
         source: PackageSource.plugin,
       ),
     ],
