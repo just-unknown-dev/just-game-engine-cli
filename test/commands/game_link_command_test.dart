@@ -7,6 +7,7 @@ library;
 import 'dart:io';
 
 import 'package:just_core_cli/just_core_cli.dart';
+import 'package:just_game_engine_cli/just_game_engine_cli.dart';
 import 'package:test/test.dart';
 
 import '../support/fake_launcher.dart';
@@ -110,7 +111,13 @@ void main() {
             '  just_asset_store: ^0.1.0\n'
             '  just_game_engine_editor: ^0.1.0-dev.1\n',
       );
+      // A store kit is never published: its checkout says so. The game set
+      // doesn't name it; the checkout is what tells.
       final kit = package(packages, 'just_world_builder_kit', store: const {});
+      File('${kit.path}/pubspec.yaml').writeAsStringSync(
+        'name: just_world_builder_kit\nversion: 0.1.0\npublish_to: none\n',
+      );
+      expect(GameSet.current['just_world_builder_kit'], isNull);
       final withKit = [
         ...pairs(),
         'just_world_builder_kit=${normalPath(kit.absolute.path)}',
@@ -126,6 +133,30 @@ void main() {
       expect('${h.err}', isNot(contains('just_game_engine_editor')));
       expect('${h.err}', isNot(contains('null')));
       expect(h.launcher.runs, isEmpty);
+
+      // The same kit published (no publish_to): pub.dev may have it.
+      File(
+        '${kit.path}/pubspec.yaml',
+      ).writeAsStringSync('name: just_world_builder_kit\nversion: 0.1.0\n');
+      expect(
+        await h.just(['game', 'link', '--unlink', '--check', ...withKit]),
+        0,
+        reason: '${h.err}',
+      );
+
+      // An unpublished checkout that isn't a store item needs a path or git
+      // source, not the store.
+      File('${kit.path}/just_store.json').deleteSync();
+      File('${kit.path}/pubspec.yaml').writeAsStringSync(
+        "name: just_world_builder_kit\nversion: 0.1.0\npublish_to: 'none'\n",
+      );
+      h.err.clear();
+      expect(
+        await h.just(['game', 'link', '--unlink', '--check', ...withKit]),
+        1,
+      );
+      expect('${h.err}', contains('just_world_builder_kit as a path or git'));
+      expect('${h.err}', isNot(contains('store install')));
 
       // Without the kit, the store and the editor may lose their links.
       expect(

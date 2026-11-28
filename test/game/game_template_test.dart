@@ -139,6 +139,21 @@ void main() {
       expect(GameSet.named(GameSet.current.id), same(GameSet.current));
     });
 
+    test('the set has no Asset Store plugins: their versions are the '
+        "store's", () {
+      expect(
+        [
+          for (final p in GameSet.current.packages)
+            if (p.source == PackageSource.plugin) p.name,
+        ],
+        isEmpty,
+        reason:
+            'a kit or editor tool names the engine and editor it works with '
+            '(requires in its just_store.json), and the store installs only '
+            'versions that fit',
+      );
+    });
+
     test('the editor ignores and the entitlement are added once', () {
       final ignores = GameTemplate.withEditorIgnores('build/\n');
       expect(ignores, contains('.editor_trash/\n'));

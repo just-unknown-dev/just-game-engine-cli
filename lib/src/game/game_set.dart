@@ -28,8 +28,13 @@ final class GameSet extends PackageSet {
   /// with a number after it for a later set the same month: both are
   /// 2026.11.2 for just_core_cli 0.3.0 and just_game_engine_cli 0.3.0
   /// (2026.11 was 0.2's). A constraint on a prerelease names that prerelease
-  /// (`^0.2.1-beta.1`, as the kits below): a caret on a release leaves its
+  /// (`^0.1.0-dev.3`): a caret on a release (`^0.1.0`) leaves its
   /// prereleases out.
+  ///
+  /// It has no Asset Store plugins (kits and editor tools): each names the
+  /// engine and editor it works with (`requires` in its `just_store.json`),
+  /// and the store installs and updates only versions that fit them, so
+  /// their versions are the store's, not the set's.
   static const GameSet current = GameSet(
     id: '2026.11.2',
     // just_game_engine draws 3D with just_graphics_engine, which needs
@@ -46,46 +51,32 @@ final class GameSet extends PackageSet {
     packages: [
       SetPackage('just_game_engine', '^2.1.0'),
       SetPackage('just_game_engine_formats', '^0.4.0'),
-      SetPackage('just_physics_engine', '^2.0.0'),
+      SetPackage('just_physics_engine', '^2.1.0'),
       // Box2D for the physics engine's 2D, built by default; a game
       // turns it off with hooks: user_defines: just_box_2d: build: false.
       SetPackage('just_box_2d', '^0.2.0'),
       // Jolt for the physics engine's 3D. Every game has it through
       // just_physics_engine; only a 3D game's pubspec builds it
       // (hooks: user_defines: just_jolt: build: true).
-      SetPackage('just_jolt', '^0.2.0'),
+      SetPackage('just_jolt', '^0.3.0'),
       SetPackage('just_inputs', '^0.2.0'),
       SetPackage('just_tiled', '^0.5.0'),
       SetPackage('just_dart', '^0.3.0'),
       // The engine's 3D graphics (Graphics3D). Every game has it through
       // just_game_engine; a 2D game never makes a GPU device.
-      SetPackage('just_graphics_engine', '^0.1.0'),
+      SetPackage('just_graphics_engine', '^0.2.0'),
       SetPackage('just_deflate', '^0.1.0'),
       SetPackage('just_audio_engine', '^2.0.0'),
       // The Asset Store: a tool, never shipped. From pub.dev, where
       // just_core_cli trusts it (PluginTrust.onPubDev, from 0.1.1).
-      SetPackage('just_asset_store', '^0.3.1', dev: true),
+      SetPackage('just_asset_store', '^0.4.0', dev: true),
       // The editor, with the Asset Store's window built in: plugins and
-      // kits are added from inside it. From pub.dev, like every
-      // package; only plugins (the kits and editor tools below) come from
-      // the store.
+      // kits are added from inside it. From pub.dev, like every package
+      // here; plugins come from the store, and aren't in the set.
       SetPackage('just_game_engine_editor', '^0.2.0', dev: true),
       // What the editor and every kit's editor side build on: it comes
       // with them, never on its own.
       SetPackage('just_editor_core', '^0.2.0'),
-      // The 3D kits, for games that use them (the third-person template).
-      // A new 2D game doesn't get them. Editing 3D graphics is the editor's
-      // own.
-      SetPackage(
-        'just_world_builder_kit',
-        '^0.2.1-beta.1',
-        source: PackageSource.plugin,
-      ),
-      SetPackage(
-        'just_third_person_kit',
-        '^0.2.1-beta.1',
-        source: PackageSource.plugin,
-      ),
     ],
   );
 
@@ -156,16 +147,23 @@ final class GameSet extends PackageSet {
   static const flutterKey = 'environment: flutter';
 
   /// The packages only a link to a checkout can supply when [pubspec] asks
-  /// pub.dev for them by version: those of [names] this set gets from git
-  /// or the Asset Store, which pub.dev doesn't have.
-  List<String> linkOnly(String pubspec, Iterable<String> names) => [
+  /// pub.dev for them by version: those of [names] pub.dev doesn't have.
+  /// That is those this set gets from somewhere else (git), and those in
+  /// [unpublished], whose checkouts are never published
+  /// (`publish_to: none`), as the Asset Store's kits and editor tools are.
+  List<String> linkOnly(
+    String pubspec,
+    Iterable<String> names, {
+    Set<String> unpublished = const {},
+  }) => [
     for (final name in names)
-      if (this[name] case final p?
-          when p.source != PackageSource.hosted &&
-              const [
-                'dependencies',
-                'dev_dependencies',
-              ].any((s) => PubspecConstraints.of(pubspec, s, name) != null))
+      if ((unpublished.contains(name) ||
+              (this[name]?.source ?? PackageSource.hosted) !=
+                  PackageSource.hosted) &&
+          const [
+            'dependencies',
+            'dev_dependencies',
+          ].any((s) => PubspecConstraints.of(pubspec, s, name) != null))
         name,
   ]..sort();
 }

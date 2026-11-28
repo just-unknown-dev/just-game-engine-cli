@@ -17,9 +17,10 @@ import '../game/game.dart';
 ///   the pubspec lists (each with a `just_store.json`) are registered as
 ///   linked, with `just store link`. A store that may not run is a warning.
 /// - Before `just dev unlink` (`--unlink --check`): refused while
-///   `pubspec.yaml` asks pub.dev, by version, for one of them that the
-///   [GameSet] gets only from git or the Asset Store — without the link pub
-///   could not resolve the project.
+///   `pubspec.yaml` asks pub.dev, by version, for one of them that pub.dev
+///   doesn't have — one the [GameSet] gets from git, or one whose checkout
+///   is never published (`publish_to: none`), as the Asset Store's kits and
+///   editor tools are. Without the link pub could not resolve the project.
 /// - After `just dev unlink` (`--unlink`): a reminder that the store still
 ///   lists its items as linked.
 @internal
@@ -70,7 +71,14 @@ final class GameLinkCommand extends JustCommand {
     final check = argResults!.flag('check');
 
     if (unlink && check) {
-      final stranded = GameSet.current.linkOnly(pubspec, links.keys);
+      final stranded = GameSet.current.linkOnly(
+        pubspec,
+        links.keys,
+        unpublished: {
+          for (final e in links.entries)
+            if (_unpublished(e.value)) e.key,
+        },
+      );
       output.result = {'stranded': stranded};
       if (stranded.isNotEmpty) {
         // What each needs: its git source, or, for a store item, the store.
@@ -78,15 +86,17 @@ final class GameLinkCommand extends JustCommand {
           for (final name in stranded)
             if (GameSet.current[name]?.git case final url?)
               '$name as a git dependency (`git: url: $url`)'
-            else
+            else if (File('${links[name]}/just_store.json').existsSync())
               '$name removed from pubspec.yaml and installed with '
-                  '`${context.invokedAs} store install $name`',
+                  '`${context.invokedAs} store install $name`'
+            else
+              '$name as a path or git dependency',
         ];
         throw CommandFailure(
           'Nothing was unlinked: pubspec.yaml asks pub.dev for '
-          '${stranded.join(', ')} by version, but they come only from git or '
-          'the Asset Store, so without the links pub could not resolve the '
-          'project. Give each its real source in pubspec.yaml first — '
+          "${stranded.join(', ')} by version, but pub.dev doesn't have "
+          'them, so without the links pub could not resolve the project. '
+          'Give each its real source in pubspec.yaml first — '
           '${fixes.join('; ')} — or keep the links.',
         );
       }
@@ -143,5 +153,16 @@ final class GameLinkCommand extends JustCommand {
     }
     output.result = {'registered': items};
     return 0;
+  }
+
+  /// Whether the checkout in [path] is never published: its pubspec says
+  /// `publish_to: none`, so pub.dev doesn't have it.
+  static bool _unpublished(String path) {
+    final pubspec = File('$path/pubspec.yaml');
+    if (!pubspec.existsSync()) return false;
+    return RegExp(
+      r'''^publish_to:\s*(none|'none'|"none")\s*(#.*)?$''',
+      multiLine: true,
+    ).hasMatch(pubspec.readAsStringSync());
   }
 }

@@ -17,10 +17,8 @@ import '../game/game.dart';
 /// the tools and the editor in the pubspec, a first level, the editor's
 /// git ignores, macOS's network permission), fetches the packages, registers
 /// the store items of each `--local` folder's checkouts with the Asset Store
-/// (`store link`; without `--local` it installs any direct package that
-/// comes only from the store — none does today: the editor is on pub.dev),
-/// lays a store `--template` over it all, and switches Flutter GPU on in
-/// the runners of a game that draws in 3D.
+/// (`store link`), lays a store `--template` over it all, and switches
+/// Flutter GPU on in the runners of a game that draws in 3D.
 ///
 /// The pubspec it writes keeps just_core_cli and just_game_engine_cli in
 /// `dev_dependencies`, one line each, as `just create` added them, so
@@ -168,8 +166,7 @@ final class GameInitCommand extends JustCommand {
       ],
       devDependencies: [
         for (final p in direct.where((p) => p.dev))
-          if (linked || p.source != PackageSource.plugin)
-            ...TemplateRenderer.dependencyLines(p, hosted: linked),
+          ...TemplateRenderer.dependencyLines(p, hosted: linked),
       ],
     );
     final what = fromStore || template == GameTemplate.empty
@@ -230,15 +227,6 @@ final class GameInitCommand extends JustCommand {
       if (items.isNotEmpty) {
         output.info('Registering the editor…');
         await _must('just store link', store(['store', 'link', ...items]));
-      }
-    } else {
-      for (final p in direct) {
-        if (p.source != PackageSource.plugin) continue;
-        output.info('Installing ${p.name}…');
-        await _must(
-          'just store install ${p.name}',
-          store(['store', 'install', p.name, '--yes']),
-        );
       }
     }
     if (fromStore) {
