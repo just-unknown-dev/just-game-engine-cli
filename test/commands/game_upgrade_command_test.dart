@@ -100,7 +100,7 @@ void main() {
         'name: game\n'
         'dependencies:\n'
         '  just_game_engine: ^3.0.0\n'
-        '  just_physics_engine: ^2.1.0\n';
+        '  just_physics_engine: ^2.2.0\n';
     h.write('pubspec.yaml', ahead);
     expect(await h.just(['game', 'upgrade', '--yes', '--json']), 0);
     final result = (jsonDecode('${h.out}') as Map)['result'] as Map;

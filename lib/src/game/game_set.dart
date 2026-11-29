@@ -51,14 +51,14 @@ final class GameSet extends PackageSet {
     packages: [
       SetPackage('just_game_engine', '^2.1.0'),
       SetPackage('just_game_engine_formats', '^0.4.0'),
-      SetPackage('just_physics_engine', '^2.1.0'),
+      SetPackage('just_physics_engine', '^2.2.0'),
       // Box2D for the physics engine's 2D, built by default; a game
       // turns it off with hooks: user_defines: just_box_2d: build: false.
       SetPackage('just_box_2d', '^0.2.0'),
       // Jolt for the physics engine's 3D. Every game has it through
       // just_physics_engine; only a 3D game's pubspec builds it
       // (hooks: user_defines: just_jolt: build: true).
-      SetPackage('just_jolt', '^0.3.0'),
+      SetPackage('just_jolt', '^0.4.0'),
       SetPackage('just_inputs', '^0.2.0'),
       SetPackage('just_tiled', '^0.5.0'),
       SetPackage('just_dart', '^0.3.0'),
@@ -66,7 +66,7 @@ final class GameSet extends PackageSet {
       // just_game_engine; a 2D game never makes a GPU device.
       SetPackage('just_graphics_engine', '^0.2.0'),
       SetPackage('just_deflate', '^0.1.0'),
-      SetPackage('just_audio_engine', '^2.0.0'),
+      SetPackage('just_audio_engine', '^2.1.0'),
       // The Asset Store: a tool, never shipped. From pub.dev, where
       // just_core_cli trusts it (PluginTrust.onPubDev, from 0.1.1).
       SetPackage('just_asset_store', '^0.4.0', dev: true),
