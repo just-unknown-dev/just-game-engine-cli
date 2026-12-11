@@ -1,3 +1,9 @@
+## 0.3.1
+
+**Publish it last**, after just_game_engine 2.2.0, just_game_engine_formats 0.4.1 and just_game_engine_editor 0.2.1. Requires just_core_cli ^0.3.0, whose tool set 2026.11.2 takes this version.
+
+- **The game set asks for just_game_engine ^2.2.0, just_game_engine_formats ^0.4.1 and just_game_engine_editor ^0.2.1**: screen materials with bloom, chromatic aberration and film grain that draw on the web too, `Text2DComponent`, `Particles2DComponent` (2-D particles a scene saves) and the camera's `pixelArtUnit`, and the editor's Neon glow preset. `game doctor` (and `just doctor`) tells a game behind them so, and `game upgrade` (and `just upgrade`) moves it. The set is still 2026.11.2; the rest is as 0.3.0 had it.
+
 ## 0.3.0
 
 **Publish it last**: after every version its game set names, and after just_core_cli 0.3.0, whose tool set 2026.11.2 names this version. Requires just_core_cli ^0.3.0 and just_game_engine_formats ^0.4.0.

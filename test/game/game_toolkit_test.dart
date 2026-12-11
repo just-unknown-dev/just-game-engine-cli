@@ -37,7 +37,7 @@ void main() {
     test('never moves a game ahead of the set back', () {
       const pubspec =
           'dependencies:\n'
-          '  just_game_engine: ^2.1.0\n'
+          '  just_game_engine: ^2.2.0\n'
           '  just_physics_engine: ^3.0.0\n'
           '  just_tiled: 0.6.0\n'
           '  just_dart: ">=0.4.0 <2.0.0"\n';

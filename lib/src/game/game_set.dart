@@ -27,9 +27,10 @@ final class GameSet extends PackageSet {
   /// Its id names the month it was made, as just_core_cli's [ToolSet] does,
   /// with a number after it for a later set the same month: both are
   /// 2026.11.2 for just_core_cli 0.3.0 and just_game_engine_cli 0.3.0
-  /// (2026.11 was 0.2's). A constraint on a prerelease names that prerelease
-  /// (`^0.1.0-dev.3`): a caret on a release (`^0.1.0`) leaves its
-  /// prereleases out.
+  /// (2026.11 was 0.2's); 0.3.1 moved its engine, formats and editor to the
+  /// next releases and kept the id, as 0.2.1 did. A constraint on a
+  /// prerelease names that prerelease (`^0.1.0-dev.3`): a caret on a
+  /// release (`^0.1.0`) leaves its prereleases out.
   ///
   /// It has no Asset Store plugins (kits and editor tools): each names the
   /// engine and editor it works with (`requires` in its `just_store.json`),
@@ -49,8 +50,8 @@ final class GameSet extends PackageSet {
     // reads it before the package is fetched; a test keeps the two equal.
     flutterPin: '3.47.9',
     packages: [
-      SetPackage('just_game_engine', '^2.1.0'),
-      SetPackage('just_game_engine_formats', '^0.4.0'),
+      SetPackage('just_game_engine', '^2.2.0'),
+      SetPackage('just_game_engine_formats', '^0.4.1'),
       SetPackage('just_physics_engine', '^2.2.0'),
       // Box2D for the physics engine's 2D, built by default; a game
       // turns it off with hooks: user_defines: just_box_2d: build: false.
@@ -73,7 +74,7 @@ final class GameSet extends PackageSet {
       // The editor, with the Asset Store's window built in: plugins and
       // kits are added from inside it. From pub.dev, like every package
       // here; plugins come from the store, and aren't in the set.
-      SetPackage('just_game_engine_editor', '^0.2.0', dev: true),
+      SetPackage('just_game_engine_editor', '^0.2.1', dev: true),
       // What the editor and every kit's editor side build on: it comes
       // with them, never on its own.
       SetPackage('just_editor_core', '^0.2.0'),
