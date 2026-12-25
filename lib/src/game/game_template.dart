@@ -200,8 +200,7 @@ abstract final class GameTemplate {
   }
 
   /// An Android manifest with Impeller on Vulkan and Flutter GPU on.
-  /// Devices without Vulkan fall back to OpenGL ES, where the game shows
-  /// that 3D is off.
+  /// Devices without Vulkan fall back to OpenGL ES, and draw 3D with that.
   static String withFlutterGpuAndroid(String text) {
     if (text.contains('EnableFlutterGPU')) return text;
     final nl = _nl(text);
@@ -214,7 +213,7 @@ abstract final class GameTemplate {
         '$inner<meta-data$nl$inner    android:name="$name"$nl$inner    android:value="$value" />$nl';
     return '${text.substring(0, lineStart)}'
         '$inner<!-- 3D draws with Flutter GPU, on Impeller\'s Vulkan backend. Devices$nl'
-        '$inner     without Vulkan fall back to OpenGL ES, where 3D is turned off. -->$nl'
+        '$inner     without Vulkan fall back to OpenGL ES, and draw 3D with that. -->$nl'
         '${meta('io.flutter.embedding.android.EnableImpeller', 'true')}'
         '${meta('io.flutter.embedding.android.EnableFlutterGPU', 'true')}'
         '${meta('io.flutter.embedding.android.ImpellerBackend', 'vulkan')}'
