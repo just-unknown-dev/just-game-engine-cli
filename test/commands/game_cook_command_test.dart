@@ -108,6 +108,9 @@ void main() {
         'maps': [
           for (final p in (job['maps'] as Map).keys.cast<String>()) cooked(p, '$p.ktx2', const []),
         ],
+        // An editor older than sounds' settings leaves them out.
+        if ((job['sounds'] as List).isNotEmpty)
+          'sounds': [for (final p in (job['sounds'] as List).cast<String>()) cooked(p, p, const [])],
       }));
       return 0;
     };
@@ -230,6 +233,36 @@ void main() {
     expect(during, startsWith('COOKED etc2'));
     expect(text('assets/models/city.hlod.jmodel'), 'PROXIES');
     expect(text('assets/models/tree.glb.jmodel'), 'OLD');
+  });
+
+  test('a sound with import settings ships smaller, in its own place', () async {
+    const settings = {'formatVersion': 1, 'mono': true};
+    h
+      ..write('assets/maps/hit.wav', 'HIT')
+      ..write('assets/maps/hit.wav.import.json', jsonEncode(settings))
+      ..write('assets/maps/step.wav', 'STEP')
+      ..write('assets/maps/wind.wav', 'WIND')
+      ..write('assets/maps/wind.wav.import.json', '{"formatVersion": 1, "mono": false}')
+      ..write('assets/maps/song.ogg', 'SONG')
+      ..write('assets/maps/song.ogg.import.json', jsonEncode(settings));
+    expect(ReleaseAssets.of(h.project).sounds, ['assets/maps/hit.wav']);
+    final during = <String, String?>{};
+    launch(
+      onBuild: () {
+        for (final p in ['hit.wav', 'step.wav', 'wind.wav', 'song.ogg']) {
+          during[p] = text('assets/maps/$p');
+        }
+        return 0;
+      },
+    );
+    expect(await h.just(['game', 'build', 'apk', '--cook']), 0, reason: '${h.err}');
+    expect(during, {
+      'hit.wav': 'COOKED etc2 assets/maps/hit.wav',
+      'step.wav': 'STEP',
+      'wind.wav': 'WIND',
+      'song.ogg': 'SONG',
+    });
+    expect(text('assets/maps/hit.wav'), 'HIT');
   });
 
   test('a build that fails puts the project back too', () async {

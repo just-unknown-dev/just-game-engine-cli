@@ -13,7 +13,8 @@ import '../project/project.dart';
 import 'flutter_target.dart';
 
 /// `just game cook [--platform …]`: the game's models and material maps
-/// decoded, mipped and packed as a platform's GPUs read them, into
+/// decoded, mipped and packed as a platform's GPUs read them, and its
+/// sounds made as small as their import settings say, into
 /// `.dart_tool/just_cook/<compression>/`. The project's own files stay as they
 /// are; `just game build <platform> --cook` ships the cooked ones.
 @internal
@@ -34,7 +35,7 @@ final class GameCookCommand extends JustCommand {
 
   @override
   String get description =>
-      "Cook the game's models and textures for a platform: smaller in the "
+      "Cook the game's models, textures and sounds for a platform: smaller in the "
       "build and in the GPU's memory, and quicker to load. `just game build "
       '<platform> --cook` builds with them.';
 
@@ -126,7 +127,7 @@ final class CookedAsset {
 
   final Map<String, dynamic> _json;
 
-  /// The model or map, a project path.
+  /// The model, map or sound, a project path.
   String get path => _json['path'] as String;
 
   /// The project path a game reads its cooked copy from.
@@ -217,7 +218,10 @@ final class ReleaseCooking {
       );
     }
     if (assets.isEmpty) {
-      output.line('Nothing to cook: no models or material maps are assets.');
+      output.line(
+        'Nothing to cook: no models or material maps are assets, and no '
+        'sound has import settings.',
+      );
       return null;
     }
     final job = project.file('$_folder/job.json');
@@ -232,6 +236,7 @@ final class ReleaseCooking {
         'compression': target.compression,
         'models': assets.models,
         'maps': assets.maps,
+        'sounds': assets.sounds,
         'result': result.absolute.path.replaceAll(r'\', '/'),
       }),
     );
@@ -251,8 +256,9 @@ final class ReleaseCooking {
     }
     final json = jsonDecode(result.readAsStringSync()) as Map<String, dynamic>;
     final cooked = CookedAssets._(target, assets, [
-      for (final list in ['models', 'maps'])
-        for (final f in json[list] as List)
+      for (final list in ['models', 'maps', 'sounds'])
+        // An editor older than sounds' settings says nothing of them.
+        for (final f in json[list] as List? ?? const [])
           CookedAsset._((f as Map).cast<String, dynamic>()),
     ]);
     _report(cooked);

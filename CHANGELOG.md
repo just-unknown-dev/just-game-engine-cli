@@ -2,6 +2,7 @@
 
 - **`just game run`** leaves the running game's address for the editor's Profiler, which can then show a debug or profile build, on this computer or on a phone.
 - **`just game cook --platform <platform>`** cooks the game's models and the pictures its materials use for a platform: decoded, with their mip levels, and packed the way its GPUs sample them (ETC2 for Android, iOS and Linux, BC7 for macOS; `--compression` picks another). They take a quarter to an eighth of the GPU memory and load faster. What is cooked is kept in `.dart_tool/just_cook`, so the next cook only does what changed. It needs the next just_game_engine_editor among the game's packages.
+- Cooking goes by the import settings of textures and sounds, set in the editor: a picture's largest side and packing, a `.wav` made mono, with fewer samples or without its silence. Sounds without settings ship as they are.
 - **`just game build <platform> --cook`** cooks, builds with the cooked files in place of the ones they were made from, and puts the project back, also when the build fails or is cut off.
 
 ## 0.3.1

@@ -14,7 +14,7 @@ cd my_game
 just game run --editor                    # the game with the level editor (desktop, debug)
 just game run                             # the game; anything after -- goes to flutter run
 just game build windows                   # a release build, then a check that it holds no editor
-just game cook --platform apk             # models and textures packed for a platform's GPUs
+just game cook --platform apk             # models, textures and sounds made ready for a platform
 just game build apk --cook                # cooks, and ships the cooked files
 
 just game scene new cave --after level_01 # a level, as the editor's New Scene writes it

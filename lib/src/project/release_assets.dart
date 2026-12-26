@@ -1,6 +1,6 @@
-/// What a release of a game cooks: the models and material maps its
-/// pubspec puts in the build, and which source files their cooked copies
-/// stand in for.
+/// What a release of a game cooks: the models, material maps and sounds
+/// its pubspec puts in the build, and which source files their cooked
+/// copies stand in for.
 library;
 
 import 'dart:convert';
@@ -11,7 +11,13 @@ import 'package:just_game_engine_formats/just_game_engine_formats.dart';
 
 /// The assets of a project that cooking is about.
 final class ReleaseAssets {
-  ReleaseAssets._(this.project, this.models, this.maps, this.unlisted);
+  ReleaseAssets._(
+    this.project,
+    this.models,
+    this.maps,
+    this.sounds,
+    this.unlisted,
+  );
 
   /// Reads the assets [project]'s pubspec lists, as Flutter does: a folder
   /// means the files right in it.
@@ -19,7 +25,7 @@ final class ReleaseAssets {
     final (files, folders) = _assets(project);
     // A cooked copy ships because its folder is listed.
     bool ships(String path) => folders.contains(_folderOf(path));
-    final models = <String>[], unlisted = <String>[];
+    final models = <String>[], sounds = <String>[], unlisted = <String>[];
     final maps = <String, bool>{};
     for (final path in files.toList()..sort()) {
       final lower = path.toLowerCase();
@@ -30,6 +36,9 @@ final class ReleaseAssets {
         // textures are packed. A model's own cooked copy is made anew.
         final source = path.substring(0, path.length - '.jmodel'.length);
         if (!files.contains(source)) models.add(path);
+      } else if (AudioImportSettings.appliesTo(path)) {
+        // One with settings; the others ship as they are.
+        if (_shrinks(project, path)) sounds.add(path);
       } else if (Material3DFile.isMaterial3DPath(path)) {
         for (final (map, srgb) in _mapsOf(project, path)) {
           if (map.isEmpty || !files.contains(map)) continue;
@@ -42,7 +51,7 @@ final class ReleaseAssets {
         }
       }
     }
-    return ReleaseAssets._(project, models, maps, unlisted);
+    return ReleaseAssets._(project, models, maps, sounds, unlisted);
   }
 
   /// The project.
@@ -54,12 +63,16 @@ final class ReleaseAssets {
   /// The pictures material files use: whether each is a colour.
   final Map<String, bool> maps;
 
+  /// The sounds whose import settings make them smaller, sorted. Each ships
+  /// in its own place.
+  final List<String> sounds;
+
   /// Files listed one by one in the pubspec, whose cooked copies would not
   /// ship: they stay as they are.
   final List<String> unlisted;
 
   /// Whether there is anything to cook.
-  bool get isEmpty => models.isEmpty && maps.isEmpty;
+  bool get isEmpty => models.isEmpty && maps.isEmpty && sounds.isEmpty;
 
   late final String _code = _textOf(
     'lib',
@@ -94,8 +107,9 @@ final class ReleaseAssets {
     bool free(String path) => !needed.contains(path) && !isNamedElsewhere(path);
     return {
       for (final MapEntry(key: path, value: files) in cooked.entries)
-        // A `.jmodel` is packed in its own place.
-        if (!path.toLowerCase().endsWith('.jmodel')) ...{
+        // A `.jmodel` is packed in its own place, and so is a sound.
+        if (!path.toLowerCase().endsWith('.jmodel') &&
+            !sounds.contains(path)) ...{
           // A model is named by its path everywhere, and read cooked.
           if (maps.containsKey(path) ? free(path) : !needed.contains(path)) path,
           for (final f in files)
@@ -136,6 +150,19 @@ final class ReleaseAssets {
       }
     }
     return out.toString();
+  }
+
+  /// Whether the sound at [path] has import settings that change it.
+  static bool _shrinks(JustProject project, String path) {
+    final file = project.file(AudioImportSettings.sidecarOf(path));
+    if (!file.existsSync()) return false;
+    try {
+      return !AudioImportSettings.fromJson(
+        jsonDecode(file.readAsStringSync()) as Map<String, dynamic>,
+      ).isDefault;
+    } on Object {
+      return true; // Damaged: cooking says so.
+    }
   }
 
   static bool _isPicture(String path) {
