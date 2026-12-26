@@ -5,6 +5,7 @@ import 'package:just_core_cli/just_core_cli.dart';
 
 import 'game_build_command.dart';
 import 'game_check_command.dart';
+import 'game_cook_command.dart';
 import 'game_doctor_command.dart';
 import 'game_init_command.dart';
 import 'game_link_command.dart';
@@ -14,7 +15,7 @@ import 'game_run_command.dart';
 import 'game_scene_command.dart';
 import 'game_upgrade_command.dart';
 
-/// `just game`: run and build the game, check that a release holds no
+/// `just game`: run and build the game, cook its models and textures, check that a release holds no
 /// editor, manage its scenes, move the engine's packages and migrate its
 /// saved files, serve the engine to an AI assistant (`game mcp`) — plus the
 /// hooks `just` runs: `game init` (when `just create` makes a game),
@@ -32,6 +33,7 @@ final class GameCommand extends JustCommand {
     for (final c in <JustCommand>[
       GameRunCommand(),
       GameBuildCommand(),
+      GameCookCommand(),
       GameCheckCommand(),
       GameSceneCommand(),
       GameDoctorCommand(),

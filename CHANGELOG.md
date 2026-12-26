@@ -1,3 +1,8 @@
+## Unreleased
+
+- **`just game cook --platform <platform>`** cooks the game's models and the pictures its materials use for a platform: decoded, with their mip levels, and packed the way its GPUs sample them (ETC2 for Android, iOS and Linux, BC7 for macOS; `--compression` picks another). They take a quarter to an eighth of the GPU memory and load faster. What is cooked is kept in `.dart_tool/just_cook`, so the next cook only does what changed. It needs the next just_game_engine_editor among the game's packages.
+- **`just game build <platform> --cook`** cooks, builds with the cooked files in place of the ones they were made from, and puts the project back, also when the build fails or is cut off.
+
 ## 0.3.1
 
 **Publish it last**, after just_game_engine 2.2.0, just_game_engine_formats 0.4.1 and just_game_engine_editor 0.2.1. Requires just_core_cli ^0.3.0, whose tool set 2026.11.2 takes this version.

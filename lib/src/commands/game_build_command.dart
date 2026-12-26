@@ -8,6 +8,7 @@ import '../game/game.dart';
 import '../project/project.dart';
 import '../release/release.dart';
 import 'flutter_target.dart';
+import 'game_cook_command.dart';
 
 /// `just game build <platform> [flutter build options]`: a release build,
 /// then the proof that it holds no editor.
@@ -30,6 +31,14 @@ final class GameBuildCommand extends JustCommand {
           "Build the editor's entry point (lib/main_editor.dart) instead: its "
           'release build must be the game, with no editor in it.',
     );
+    argParser.addFlag(
+      'cook',
+      negatable: false,
+      help:
+          'Cook the models and textures for the platform first (`just game '
+          'cook`) and ship those in place of the files they are made from.',
+    );
+    CookTarget.addCompression(argParser.addOption);
   }
 
   @override
@@ -74,12 +83,25 @@ final class GameBuildCommand extends JustCommand {
       walked = _walk(project, entry, rules, before: true);
     }
 
-    final code = await context.launcher.run(
+    ReleaseCooking.recover(project);
+    Future<int> build() => context.launcher.run(
       flutterFor(this, project).flutter,
       ['build', platform, '--release', '-t', entry, ...rest.skip(1)],
       workingDirectory: project.root,
       toStderr: output.json,
     );
+
+    final cooking = argResults!.flag('cook')
+        ? ReleaseCooking(
+            this,
+            project,
+            CookTarget.of(platform, argResults!.option('compression')),
+          )
+        : null;
+    final cooked = await cooking?.cook();
+    final code = cooked == null
+        ? await build()
+        : await cooking!.shipping(cooked, build);
     if (code != 0) {
       throw CommandFailure('flutter build failed (exit code $code).');
     }
