@@ -2,6 +2,8 @@
 library;
 
 import 'package:just_core_cli/just_core_cli.dart';
+import 'package:just_game_engine_formats/just_game_engine_formats.dart'
+    show RunningGame;
 import 'package:meta/meta.dart';
 
 import '../game/game.dart';
@@ -62,6 +64,10 @@ final class GameRunCommand extends JustCommand {
       if (device != null) ...['-d', device],
       if (argResults!.flag('release')) '--release',
       if (argResults!.flag('profile')) '--profile',
+      // Where the editor's Profiler finds the game; a release build answers
+      // nobody, and the editor is the one that asks.
+      if (!editor && !argResults!.flag('release') && !_saysWhere(rest))
+        '$_whereOption=${RunningGame.path}',
       ...rest,
     ];
     output.detail('flutter ${args.join(' ')}');
@@ -71,4 +77,9 @@ final class GameRunCommand extends JustCommand {
       workingDirectory: project.root,
     );
   }
+
+  static const String _whereOption = '--vmservice-out-file';
+
+  static bool _saysWhere(List<String> rest) =>
+      rest.any((arg) => arg.startsWith(_whereOption) || arg == '--release');
 }

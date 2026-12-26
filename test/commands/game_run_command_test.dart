@@ -35,7 +35,12 @@ void main() {
   group('run', () {
     test("runs the game, or the editor's entry on this desktop", () async {
       expect(await h.just(['game', 'run']), 0);
-      expect(h.launcher.runs.single.arguments, ['run', '-t', 'lib/main.dart']);
+      expect(h.launcher.runs.single.arguments, [
+        'run',
+        '-t',
+        'lib/main.dart',
+        '--vmservice-out-file=.dart_tool/just_core_cli/running_game.uri',
+      ]);
       h.launcher.runs.clear();
       expect(await h.just(['game', 'run', '--editor', '--', '--x']), 0);
       final args = h.launcher.runs.single.arguments;
@@ -58,7 +63,23 @@ void main() {
         '-t',
         'lib/play.dart',
         '--profile',
+        '--vmservice-out-file=.dart_tool/just_core_cli/running_game.uri',
       ]);
+    });
+
+    test('says where the game is reached only where it can be', () async {
+      bool says() => h.launcher.runs.single.arguments.any(
+        (a) => a.contains('running_game.uri'),
+      );
+      for (final args in [
+        ['--release'],
+        ['--editor'],
+        ['--', '--vmservice-out-file=mine.txt'],
+      ]) {
+        h.launcher.runs.clear();
+        expect(await h.just(['game', 'run', ...args]), 0);
+        expect(says(), isFalse, reason: '$args');
+      }
     });
 
     test('the editor in a release build is refused', () async {
