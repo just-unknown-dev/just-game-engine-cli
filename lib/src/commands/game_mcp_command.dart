@@ -31,7 +31,8 @@ final class GameMcpCommand extends JustCommand {
   @override
   String get description =>
       "Serve the engine's guides and API — at the versions this game uses — "
-      'and its scene and setup checks to an AI assistant over MCP (stdio). '
+      'and its scene and setup checks to an AI assistant over MCP (stdio), '
+      'and the level open in the editor when its settings let it. '
       'The assistant starts it; see the game\'s .mcp.json.';
 
   // Its stdout is the MCP stream: no document of the runner's.

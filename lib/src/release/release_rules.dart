@@ -94,6 +94,7 @@ final class ReleaseRules {
     'LevelDesignerSession',
     'BuiltInAssetStoreModule',
     'StoreController',
+    'EditorBridge',
   ];
 
   /// The editor's own string literals.
@@ -103,6 +104,7 @@ final class ReleaseRules {
     'sprite_studio.open',
     'input_editor.open',
     'asset_store.open',
+    'assistants.bridge',
   ];
 
   /// The rules for a game: the core ones, plus what its installed store

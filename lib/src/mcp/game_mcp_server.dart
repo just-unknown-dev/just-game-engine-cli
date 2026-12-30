@@ -1,6 +1,8 @@
 /// `just game mcp`'s server: the guides, notes and API of the engine a game
-/// resolved, and checks of its scenes and setup, as MCP tools an AI
-/// assistant calls. Everything it does only reads.
+/// resolved, checks of its scenes and setup, and the level open in the
+/// running editor, as MCP tools an AI assistant calls. Everything but the
+/// editor's tools only reads, and those reach an editor only once its author
+/// has let assistants in.
 library;
 
 import 'dart:async';
@@ -10,6 +12,8 @@ import 'package:dart_mcp/server.dart';
 import 'package:meta/meta.dart';
 
 import 'api_index.dart';
+import 'editor_link.dart';
+import 'editor_tools.dart';
 import 'game_knowledge.dart';
 import 'search_index.dart';
 
@@ -28,14 +32,22 @@ typedef InProcessJust = Future<InProcessRun> Function(List<String> args);
 base class GameMcpServer extends MCPServer with ToolsSupport {
   /// A server on [channel] for the game [knowledge] describes; [runJust]
   /// runs its `just game` commands, and [editorOpen] says whether the
-  /// editor has it open. [version] is this tool's.
+  /// editor has it open. [editor] reaches that editor. [version] is this
+  /// tool's.
   GameMcpServer(
     super.channel, {
     required this.knowledge,
     required this.runJust,
     required bool Function() editorOpen,
+    EditorLink? editor,
     String version = '',
   }) : _editorOpen = editorOpen,
+       _editor =
+           editor ??
+           EditorLink(
+             projectRoot: knowledge.projectRoot,
+             editorOpen: editorOpen,
+           ),
        super.fromStreamChannel(
          implementation: Implementation(
            name: 'just_game_engine',
@@ -51,6 +63,9 @@ base class GameMcpServer extends MCPServer with ToolsSupport {
     registerTool(listScenesTool, _listScenes);
     registerTool(validateScenesTool, _validateScenes);
     registerTool(checkGameTool, _checkGame);
+    for (final (:action, :tool) in editorTools) {
+      registerTool(tool, (request) => _askEditor(action, request));
+    }
   }
 
   /// The game's packages, guides and API.
@@ -60,6 +75,7 @@ base class GameMcpServer extends MCPServer with ToolsSupport {
   final InProcessJust runJust;
 
   final bool Function() _editorOpen;
+  final EditorLink _editor;
 
   static final _readOnly = ToolAnnotations(
     readOnlyHint: true,
@@ -224,6 +240,7 @@ This is a game made with the Just Game Engine${versions.isEmpty ? '' : ' (${vers
 The engine is new, and its 2.x API differs from 1.x and from other Flutter engines such as Flame: do not guess it.
 Before writing engine code, look it up: search_docs for how-tos, get_api for exact signatures and the import to use, read_doc for a whole guide.
 After changing scene files, run validate_scenes; after changing entry points, the pubspec or saved files, run check_game.
+To see or change the level open in the running level editor, use the editor_* tools: editor_state first, then editor_game_rules. They act in the editor itself, where every change can be undone.
 
 Rules that trip people up:
 - `Engine()` makes a new engine each call: make one and keep the reference (there is no `Engine.instance`). Find a subsystem with `engine.subsystem<T>()` (`Engine.getSystem` is gone).
@@ -231,7 +248,7 @@ Rules that trip people up:
 - The world updates in fixed steps of 1/60 s: move things in `update(deltaTime)`, never by the wall clock. Systems run by priority, highest first (`SystemPriorities`), not in the order added.
 - +Y is down: gravity is +Y, a jump is -Y, a positive angle turns clockwise.
 - `TransformComponent` is in world space; a child's offset from its parent lives in its `ParentComponent`.
-- Levels are `assets/scenes/<name>.scene.json`, listed in play order in `assets/scenes/scenes.json`. The level editor writes them; while it has the game open it saves over changes made to them on disk.
+- Levels are `assets/scenes/<name>.scene.json`, listed in play order in `assets/scenes/scenes.json`. The level editor writes them; while it has the game open it saves over changes made to them on disk, so change an open level with the editor_* tools.
 - The editor runs only from the editor entry point (lib/main_editor.dart), inside `if (kDebugMode)`; the game's entry point (lib/main.dart) never imports editor code, so releases hold none.''';
   }
 
@@ -602,6 +619,86 @@ Rules that trip people up:
       ? ''
       : '\n\nSome of the API could not be read, so it may be missing here:\n'
             '${api.problems.map((p) => '- $p').join('\n')}';
+
+  /// Has the running editor do [action], and gives what came of it.
+  Future<CallToolResult> _askEditor(
+    String action,
+    CallToolRequest request,
+  ) async {
+    final Object? result;
+    try {
+      result = await _editor.ask(
+        action,
+        request.arguments ?? const {},
+        client: _clientName,
+      );
+    } on EditorLinkException catch (error) {
+      return _error(error.message);
+    }
+    return switch (result) {
+      {'png': final String png} => CallToolResult(
+        content: [
+          ImageContent(data: png, mimeType: 'image/png'),
+          if ({...result}..remove('png') case final rest when rest.isNotEmpty)
+            TextContent(text: _json(rest)),
+        ],
+      ),
+      {'rules': final List<Object?> rules} => _text(_rulesText(rules, result)),
+      _ => _text(_json(result)),
+    };
+  }
+
+  /// Each game's guide as it is written, then the rest as data.
+  static String _rulesText(List<Object?> rules, Map<Object?, Object?> all) {
+    final b = StringBuffer();
+    for (final rule in rules.whereType<Map<Object?, Object?>>()) {
+      if (rule['guide'] case final String guide) b.writeln('$guide\n');
+      if (rule['tools'] case final List<Object?> tools when tools.isNotEmpty) {
+        b.writeln(
+          '${rule['of']}: tools of its own (editor_game_tool):\n'
+          '${_json(tools)}\n',
+        );
+      }
+    }
+    b.write(_json({...all}..remove('rules')));
+    return '$b';
+  }
+
+  /// [value] as JSON an assistant reads cheaply: a line for whatever fits
+  /// one, the rest a level at a time.
+  static String _json(Object? value, [String indent = '']) {
+    final line = jsonEncode(value);
+    if (line.length + indent.length <= 160) return line;
+    final deeper = '$indent ';
+    return switch (value) {
+      final Map<Object?, Object?> map =>
+        '{\n${[for (final MapEntry(:key, :value) in map.entries) '$deeper${jsonEncode('$key')}: ${_json(value, deeper)}'].join(',\n')}\n$indent}',
+      final List<Object?> list when list.every((v) => v is String) => line,
+      final List<Object?> list =>
+        '[\n${[for (final v in list) '$deeper${_json(v, deeper)}'].join(',\n')}\n$indent]',
+      _ => line,
+    };
+  }
+
+  /// The assistant's name as the editor shows it: "claude-code" is "Claude
+  /// Code".
+  String get _clientName {
+    if (clientInfo.title case final title? when title.isNotEmpty) return title;
+    final name = clientInfo.name;
+    return name.contains(RegExp(r'[\sA-Z]'))
+        ? name
+        : [
+            for (final word in name.split(RegExp('[-_]+')))
+              if (word.isNotEmpty)
+                '${word[0].toUpperCase()}${word.substring(1)}',
+          ].join(' ');
+  }
+
+  @override
+  Future<void> shutdown() async {
+    _editor.close();
+    await super.shutdown();
+  }
 
   static CallToolResult _text(String text, {bool isError = false}) =>
       CallToolResult(

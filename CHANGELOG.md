@@ -1,5 +1,7 @@
 ## Unreleased
 
+- **`just game mcp` works on the level open in the editor.** An AI assistant can look at it (entities, fields, a picture), add and change entities, play, undo its own steps and save, with nineteen `editor_…` tools. Off until **Let AI assistants change this level** is switched on in the editor's settings, and only with the next just_game_engine_editor. A game's own rules and tools for its levels are `editor_game_rules` and `editor_game_tool`.
+- `just game check` also looks for the editor's assistant bridge in a release.
 - **`just game run`** leaves the running game's address for the editor's Profiler, which can then show a debug or profile build, on this computer or on a phone.
 - **`just game cook --platform <platform>`** cooks the game's models and the pictures its materials use for a platform: decoded, with their mip levels, and packed the way its GPUs sample them (ETC2 for Android, iOS and Linux, BC7 for macOS; `--compression` picks another). They take a quarter to an eighth of the GPU memory and load faster. What is cooked is kept in `.dart_tool/just_cook`, so the next cook only does what changed. It needs the next just_game_engine_editor among the game's packages.
 - Cooking goes by the import settings of textures and sounds, set in the editor: a picture's largest side and packing, a `.wav` made mono, with fewer samples or without its silence. Sounds without settings ship as they are.

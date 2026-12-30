@@ -18,6 +18,12 @@ versions this game resolved.
 | `project_info` | The engine packages and versions, the scenes, whether the editor is open |
 | `list_scenes`, `validate_scenes` | The levels, and whether they load |
 | `check_game` | The setup, and that a release holds no editor code |
+| `editor_state`, `editor_entities`, … | The level open in the running editor: see it, change it, undo, play, save |
+
+The `editor_…` tools work once the author has switched on **Let AI assistants
+change this level** in the editor's settings (Ctrl+,), under AI assistants.
+With them, change the open level there and not in its file: read
+`editor_game_rules` first, and look at `editor_picture` after.
 
 Without it: the guides are at https://engine.justunknown.com/docs, the API at
 https://pub.dev/documentation/just_game_engine/latest/, and the engine's

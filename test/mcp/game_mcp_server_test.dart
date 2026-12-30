@@ -148,7 +148,11 @@ Call `Engine()` once and keep it.
     }
 
     test('lists its tools, all read-only', () async {
-      final tools = (await server.listTools()).tools;
+      // The editor's have their own test (editor_tools_test.dart).
+      final tools = [
+        for (final t in (await server.listTools()).tools)
+          if (!t.name.startsWith('editor_')) t,
+      ];
       expect(tools.map((t) => t.name), [
         'project_info',
         'search_docs',

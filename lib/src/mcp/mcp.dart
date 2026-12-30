@@ -3,6 +3,8 @@
 library;
 
 export 'api_index.dart';
+export 'editor_link.dart';
+export 'editor_tools.dart';
 export 'game_knowledge.dart';
 export 'game_mcp_server.dart';
 export 'search_index.dart';
