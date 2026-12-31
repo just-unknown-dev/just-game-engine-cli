@@ -68,9 +68,9 @@ void main() {
             '${GameSet.current.flutter}.'],
         'problem',
       );
-      sdk('3.48.0', '3.13.0');
+      sdk('3.51.0', '3.14.0');
       expect(
-        (await findings())['Flutter 3.48.0 is too new: the engine needs '
+        (await findings())['Flutter 3.51.0 is too new: the engine needs '
             '${GameSet.current.flutter}.'],
         'problem',
       );

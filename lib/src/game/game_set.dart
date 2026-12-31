@@ -26,9 +26,8 @@ final class GameSet extends PackageSet {
   ///
   /// Its id names the month it was made, as just_core_cli's [ToolSet] does,
   /// with a number after it for a later set the same month: both are
-  /// 2026.11.2 for just_core_cli 0.3.0 and just_game_engine_cli 0.3.0
-  /// (2026.11 was 0.2's); 0.3.1 moved its engine, formats and editor to the
-  /// next releases and kept the id, as 0.2.1 did. A constraint on a
+  /// 2026.12 for just_game_engine_cli 0.3.2, engine 2.3.0's (2026.11.2 was
+  /// 0.3.0's and 0.3.1's, 2026.11 0.2's). A constraint on a
   /// prerelease names that prerelease (`^0.1.0-dev.3`): a caret on a
   /// release (`^0.1.0`) leaves its prereleases out.
   ///
@@ -37,47 +36,47 @@ final class GameSet extends PackageSet {
   /// and the store installs and updates only versions that fit them, so
   /// their versions are the store's, not the set's.
   static const GameSet current = GameSet(
-    id: '2026.11.2',
+    id: '2026.12',
     // just_game_engine draws 3D with just_graphics_engine, which needs
     // Flutter GPU as it is from 3.47.1 (Dart 3.12.2). Flutter GPU is a
-    // preview: its API may change in the next minor, so 3.48 is out until
+    // preview: its API may change in the next minor, so 3.51 is out until
     // the engine is tried on it.
-    flutter: '>=3.47.1 <3.48.0',
+    flutter: '>=3.47.1 <3.51.0',
     dart: '^3.12.2',
     // The exact Flutter each new game is pinned to ("flutter" in its
     // just.json), and `just upgrade` moves games to. The same version is
     // in this package's pubspec (`just: flutter:`), where just_core_cli
     // reads it before the package is fetched; a test keeps the two equal.
-    flutterPin: '3.47.9',
+    flutterPin: '3.50.4',
     packages: [
-      SetPackage('just_game_engine', '^2.2.0'),
-      SetPackage('just_game_engine_formats', '^0.4.1'),
-      SetPackage('just_physics_engine', '^2.2.0'),
+      SetPackage('just_game_engine', '^2.3.0'),
+      SetPackage('just_game_engine_formats', '^0.4.2'),
+      SetPackage('just_physics_engine', '^2.3.0'),
       // Box2D for the physics engine's 2D, built by default; a game
       // turns it off with hooks: user_defines: just_box_2d: build: false.
       SetPackage('just_box_2d', '^0.2.0'),
       // Jolt for the physics engine's 3D. Every game has it through
       // just_physics_engine; only a 3D game's pubspec builds it
       // (hooks: user_defines: just_jolt: build: true).
-      SetPackage('just_jolt', '^0.4.0'),
+      SetPackage('just_jolt', '^0.5.0'),
       SetPackage('just_inputs', '^0.2.0'),
       SetPackage('just_tiled', '^0.5.0'),
       SetPackage('just_dart', '^0.3.0'),
       // The engine's 3D graphics (Graphics3D). Every game has it through
       // just_game_engine; a 2D game never makes a GPU device.
-      SetPackage('just_graphics_engine', '^0.2.0'),
+      SetPackage('just_graphics_engine', '^0.3.0'),
       SetPackage('just_deflate', '^0.1.0'),
-      SetPackage('just_audio_engine', '^2.1.0'),
+      SetPackage('just_audio_engine', '^2.2.0'),
       // The Asset Store: a tool, never shipped. From pub.dev, where
       // just_core_cli trusts it (PluginTrust.onPubDev, from 0.1.1).
       SetPackage('just_asset_store', '^0.4.0', dev: true),
       // The editor, with the Asset Store's window built in: plugins and
       // kits are added from inside it. From pub.dev, like every package
       // here; plugins come from the store, and aren't in the set.
-      SetPackage('just_game_engine_editor', '^0.2.1', dev: true),
+      SetPackage('just_game_engine_editor', '^0.2.2', dev: true),
       // What the editor and every kit's editor side build on: it comes
       // with them, never on its own.
-      SetPackage('just_editor_core', '^0.2.0'),
+      SetPackage('just_editor_core', '^0.2.1'),
     ],
   );
 

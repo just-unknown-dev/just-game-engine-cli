@@ -4,7 +4,7 @@ The [Just Game Engine](https://engine.justunknown.com/)'s commands for `just`, t
 
 It is a `just` plugin, not a tool of its own, and it is only for the Just Game Engine and its editor: everything the engine needs from `just` is here, and just_core_cli stays a general core. Every game made with `just create` has it as a dev dependency, and `just` runs it at the version the project resolved. It owns the engine's versions — `GameSet`: the engine's packages, the Asset Store and the editor, and the Flutter and Dart they need — while just_core_cli's tool set holds only just_core_cli and this package. Kits and editor tools from the Asset Store aren't in the set: each names the engine and editor it works with, and the store installs only versions that fit.
 
-Games are pinned to one Flutter version, **3.47.9**: the engine draws 3D with Flutter GPU, a preview whose API changes between Flutter versions. The version is in this package's pubspec (`just: flutter: 3.47.9`), where `just create` reads it to make the game with that Flutter and write it into the game's `just.json`; `just upgrade` moves it with this package, and every `just` command uses it (`just flutter …` too), installing it when you say so.
+Games are pinned to one Flutter version, **3.50.4**: the engine draws 3D with Flutter GPU, a preview whose API changes between Flutter versions. The version is in this package's pubspec (`just: flutter: 3.50.4`), where `just create` reads it to make the game with that Flutter and write it into the game's `just.json`; `just upgrade` moves it with this package, and every `just` command uses it (`just flutter …` too), installing it when you say so.
 
 ## Use
 
@@ -90,4 +90,4 @@ The saved formats themselves are [just_game_engine_formats](https://pub.dev/pack
 
 ## Versions and publishing
 
-Each release carries the engine's versions as its `GameSet` (0.3.1: set 2026.11.2, with just_core_cli's `ToolSet` 2026.11.2). Publish this package **last**, after every package its `GameSet` names (the engine and its packages, just_game_engine_formats, the Asset Store, the editor and its core, and the kits, which are tagged in their repositories) and after just_core_cli, whose `ToolSet` names this version: a game made with it fetches them all.
+Each release carries the engine's versions as its `GameSet` (0.3.2: set 2026.12, with just_core_cli's `ToolSet` 2026.11.2). Publish this package **last**, after every package its `GameSet` names (the engine and its packages, just_game_engine_formats, the Asset Store, the editor and its core, and the kits, which are tagged in their repositories) and after just_core_cli, whose `ToolSet` names this version: a game made with it fetches them all.
