@@ -69,7 +69,7 @@ final class GameSet extends PackageSet {
       SetPackage('just_audio_engine', '^2.2.0'),
       // The Asset Store: a tool, never shipped. From pub.dev, where
       // just_core_cli trusts it (PluginTrust.onPubDev, from 0.1.1).
-      SetPackage('just_asset_store', '^0.4.0', dev: true),
+      SetPackage('just_asset_store', '^0.4.1', dev: true),
       // The editor, with the Asset Store's window built in: plugins and
       // kits are added from inside it. From pub.dev, like every package
       // here; plugins come from the store, and aren't in the set.

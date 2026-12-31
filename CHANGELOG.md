@@ -1,6 +1,6 @@
 ## 0.3.2
 
-- **New games start on just_game_engine 2.3.0 and Flutter 3.50.4**, and `just upgrade` moves a game there: engine set 2026.12, with just_physics_engine 2.3.0, just_jolt 0.5.0, just_graphics_engine 0.3.0, just_audio_engine 2.2.0, just_game_engine_formats 0.4.2, just_editor_core 0.2.1 and just_game_engine_editor 0.2.2. The set works with Flutter 3.47.1 to 3.50; it was 3.47 only.
+- **New games start on just_game_engine 2.3.0 and Flutter 3.50.4**, and `just upgrade` moves a game there: engine set 2026.12, with just_physics_engine 2.3.0, just_jolt 0.5.0, just_graphics_engine 0.3.0, just_audio_engine 2.2.0, just_game_engine_formats 0.4.2, just_editor_core 0.2.1, just_asset_store 0.4.1 and just_game_engine_editor 0.2.2. The set works with Flutter 3.47.1 to 3.50; it was 3.47 only.
 - **`just game mcp` works on the level open in the editor.** An AI assistant can look at it (entities, fields, a picture), add and change entities, play, undo its own steps and save, with nineteen `editor_…` tools. Off until **Let AI assistants change this level** is switched on in the editor's settings, and only with the next just_game_engine_editor. A game's own rules and tools for its levels are `editor_game_rules` and `editor_game_tool`.
 - `just game check` also looks for the editor's assistant bridge in a release.
 - **`just game run`** leaves the running game's address for the editor's Profiler, which can then show a debug or profile build, on this computer or on a phone.
