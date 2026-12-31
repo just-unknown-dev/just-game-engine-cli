@@ -99,8 +99,7 @@ final class CookTarget {
 
   /// Adds the `--compression` option with [addOption].
   static void addCompression(
-    void Function(String name, {List<String>? allowed, String? help})
-    addOption,
+    void Function(String name, {List<String>? allowed, String? help}) addOption,
   ) => addOption(
     'compression',
     allowed: compressions,
@@ -240,7 +239,9 @@ final class ReleaseCooking {
         'result': result.absolute.path.replaceAll(r'\', '/'),
       }),
     );
-    harness.writeAsStringSync(_harness(job.absolute.path.replaceAll(r'\', '/')));
+    harness.writeAsStringSync(
+      _harness(job.absolute.path.replaceAll(r'\', '/')),
+    );
     final code = await command.context.launcher.run(
       flutterFor(command, project).flutter,
       ['test', '--reporter', 'failures-only', '$_folder/cook_test.dart'],
@@ -309,10 +310,7 @@ final class ReleaseCooking {
   /// are made from, then puts everything back as it was, whether it built
   /// or not. A build cut off is put back by the next `just game build` or
   /// `cook`.
-  Future<T> shipping<T>(
-    CookedAssets cooked,
-    Future<T> Function() build,
-  ) async {
+  Future<T> shipping<T>(CookedAssets cooked, Future<T> Function() build) async {
     if (project.editorIsOpen()) {
       throw const CommandFailure(
         'The editor has this project open, and would see its models change '

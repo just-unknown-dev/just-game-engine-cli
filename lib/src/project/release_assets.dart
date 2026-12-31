@@ -74,10 +74,7 @@ final class ReleaseAssets {
   /// Whether there is anything to cook.
   bool get isEmpty => models.isEmpty && maps.isEmpty && sounds.isEmpty;
 
-  late final String _code = _textOf(
-    'lib',
-    (path) => path.endsWith('.dart'),
-  );
+  late final String _code = _textOf('lib', (path) => path.endsWith('.dart'));
 
   late final String _data = _textOf(
     'assets',
@@ -111,9 +108,11 @@ final class ReleaseAssets {
         if (!path.toLowerCase().endsWith('.jmodel') &&
             !sounds.contains(path)) ...{
           // A model is named by its path everywhere, and read cooked.
-          if (maps.containsKey(path) ? free(path) : !needed.contains(path)) path,
+          if (maps.containsKey(path) ? free(path) : !needed.contains(path))
+            path,
           for (final f in files)
-            if (project.file(f).existsSync() && !maps.containsKey(f) && free(f)) f,
+            if (project.file(f).existsSync() && !maps.containsKey(f) && free(f))
+              f,
         },
     };
   }
@@ -127,7 +126,9 @@ final class ReleaseAssets {
       return [
         for (final list in ['buffers', 'images'])
           for (final entry in (json[list] as List? ?? const []))
-            if (entry case {'uri': final String uri} when !uri.startsWith('data:'))
+            if (entry case {
+              'uri': final String uri,
+            } when !uri.startsWith('data:'))
               '$folder/${Uri.decodeComponent(uri)}',
       ];
     } on Object {
@@ -167,12 +168,7 @@ final class ReleaseAssets {
 
   static bool _isPicture(String path) {
     final lower = path.toLowerCase();
-    return [
-      '.png',
-      '.jpg',
-      '.jpeg',
-      '.webp',
-    ].any(lower.endsWith);
+    return ['.png', '.jpg', '.jpeg', '.webp'].any(lower.endsWith);
   }
 
   static String _folderOf(String path) =>
