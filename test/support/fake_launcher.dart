@@ -11,8 +11,17 @@ import 'package:just_game_engine_cli/just_game_engine_cli.dart';
 /// One program run, as the launcher saw it.
 final class Run {
   /// [arguments] run in [workingDirectory] with [env], printing to stderr
-  /// when [toStderr].
-  Run(this.arguments, this.workingDirectory, this.env, this.toStderr);
+  /// when [toStderr]; [executable] is the program.
+  Run(
+    this.arguments,
+    this.workingDirectory,
+    this.env,
+    this.toStderr, {
+    this.executable = '',
+  });
+
+  /// The program that ran.
+  final String executable;
 
   /// The arguments.
   final List<String> arguments;
@@ -57,8 +66,17 @@ final class FakeLauncher implements Launcher {
     Map<String, String> environment = const {},
     bool toStderr = false,
     StringSink? stdout,
+    StringSink? collect,
   }) async {
-    runs.add(Run(arguments, workingDirectory, environment, toStderr));
+    runs.add(
+      Run(
+        arguments,
+        workingDirectory,
+        environment,
+        toStderr,
+        executable: executable,
+      ),
+    );
     final code = exitCodeFor?.call(arguments) ?? 0;
     if (code == 0 &&
         arguments.length >= 2 &&
@@ -132,6 +150,10 @@ Directory package(
   Object? store,
 }) {
   final dir = Directory('${parent.path}/$name')..createSync(recursive: true);
+  // A local checkout is a repository of its own: what just_core_cli 0.2.0
+  // trusts a path package for (one that came with the project it asks
+  // about).
+  Directory('${dir.path}/.git').createSync();
   File(
     '${dir.path}/pubspec.yaml',
   ).writeAsStringSync('name: $name\nversion: 0.1.0\n');
@@ -166,6 +188,9 @@ final class GameHarness {
   /// Environment variables beyond the defaults.
   Map<String, String> env = {};
 
+  /// What a person answers a question with, in an interactive run.
+  String answer = 'y';
+
   /// Runs `just` + [args] (`game scene list`) through the plugin's
   /// entry point, as `just` would.
   Future<int> just(List<String> args, {bool interactive = false}) =>
@@ -179,7 +204,7 @@ final class GameHarness {
     out: out,
     err: err,
     interactive: interactive,
-    readLine: () => 'y',
+    readLine: () => answer,
     environment: {'PUB_CACHE': '${project.root}/../none', ...env},
     launcher: launcher,
   );
